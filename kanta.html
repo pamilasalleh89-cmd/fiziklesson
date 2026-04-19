@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Kanta — Fizik KSSM Tingkatan 4</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f3ee;
+  --bg2: #eceae3;
+  --bg3: #e2dfd6;
+  --surface: #ffffff;
+  --border: rgba(60,55,40,0.13);
+  --border2: rgba(60,55,40,0.22);
+  --text: #1e1c16;
+  --text2: #5a5646;
+  --text3: #8a8672;
+  --blue: #1a56db;
+  --blue-bg: #eef2ff;
+  --blue-text: #1e40af;
+  --green: #166534;
+  --green-bg: #f0fdf4;
+  --green-border: #bbf7d0;
+  --red: #991b1b;
+  --red-bg: #fff1f2;
+  --red-border: #fecdd3;
+  --amber: #92400e;
+  --amber-bg: #fffbeb;
+  --orange: #c2410c;
+  --teal: #0f766e;
+  --ray1: #d97706;
+  --ray2: #7c3aed;
+  --ray3: #0891b2;
+  --obj: #16a34a;
+  --img: #dc2626;
+  --lens: #1d4ed8;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Header ── */
+.header {
+  background: var(--text);
+  color: #fff;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.header-title { font-size: 18px; font-weight: 600; letter-spacing: -.3px; }
+.header-sub { font-size: 12px; opacity: .55; margin-top: 2px; }
+.header-badge {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.18);
+  color: #fff;
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+/* ── Layout ── */
+.layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 64px); }
+
+/* ── Sidebar ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 0;
+}
+.sidebar-section { margin-bottom: 6px; }
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 6px 20px 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text2);
+  transition: all .15s;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active {
+  background: var(--blue-bg);
+  color: var(--blue-text);
+  border-left-color: var(--blue);
+  font-weight: 500;
+}
+.nav-icon {
+  width: 28px; height: 28px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+.nav-item.active .nav-icon { background: var(--blue-bg); }
+
+/* ── Main ── */
+.main { padding: 28px 32px; overflow-y: auto; }
+.page { display: none; }
+.page.active { display: block; }
+.page-title { font-size: 20px; font-weight: 600; margin-bottom: 4px; letter-spacing: -.3px; }
+.page-sub { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+  flex-shrink: 0;
+}
+
+/* ── Simulator ── */
+.sim-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.lens-toggle { display: flex; gap: 8px; }
+.lens-btn {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text2);
+  font-size: 13px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all .15s;
+}
+.lens-btn.active {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+.slider-group { display: flex; flex-direction: column; gap: 4px; }
+.slider-label {
+  font-size: 12px;
+  color: var(--text2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.slider-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--blue-text);
+  font-weight: 700;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: var(--blue);
+  height: 4px;
+  cursor: pointer;
+}
+
+.diagram-canvas {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.step-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.step-btn {
+  padding: 7px 16px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all .15s;
+}
+.step-btn:hover { background: var(--bg2); }
+.step-btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+.step-dots { display: flex; gap: 5px; }
+.sdot { width: 7px; height: 7px; border-radius: 50%; background: var(--bg3); transition: all .2s; }
+.sdot.active { background: var(--blue); }
+
+.info-box {
+  background: var(--blue-bg);
+  border: 1px solid #c7d7f9;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--blue-text);
+  line-height: 1.6;
+  margin-bottom: 12px;
+  min-height: 48px;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.result-item {
+  background: var(--bg2);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.result-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+.result-value { font-size: 15px; font-weight: 600; color: var(--text); font-family: 'Space Mono', monospace; }
+
+/* ── Quiz ── */
+.quiz-progress { height: 3px; background: var(--bg3); border-radius: 2px; margin-bottom: 16px; }
+.quiz-fill { height: 100%; background: var(--blue); border-radius: 2px; transition: width .4s; }
+.q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.q-meta { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+.q-score { font-size: 13px; font-weight: 600; color: var(--blue-text); }
+.q-text { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; line-height: 1.5; }
+.q-sub { font-size: 12px; color: var(--text2); margin-bottom: 12px; }
+.q-opts { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+.opt {
+  padding: 10px 14px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  text-align: left;
+  transition: all .15s;
+  line-height: 1.4;
+}
+.opt:hover:not(:disabled) { background: var(--bg); border-color: var(--blue); }
+.opt.correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+.opt.wrong { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+.opt.reveal { background: var(--green-bg); border-color: var(--green-border); color: var(--green); opacity: .7; }
+.feedback {
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  line-height: 1.6;
+  border-left: 3px solid;
+}
+.feedback.ok { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+.feedback.no { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+
+/* ── Image Table ── */
+.prop-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.prop-table th { padding: 8px 10px; font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; text-align: left; border-bottom: 1px solid var(--border); background: var(--bg); }
+.prop-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.4; }
+.prop-table tr:last-child td { border-bottom: none; }
+.prop-table tr:hover td { background: var(--bg); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+.badge-nyata { background: var(--red-bg); color: var(--red); }
+.badge-maya { background: var(--blue-bg); color: var(--blue-text); }
+
+/* ── Formula ── */
+.formula-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.formula-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+.formula-name { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.formula-eq { font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.formula-note { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+.ray-list { font-size: 13px; }
+.ray-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.ray-item:last-child { border-bottom: none; }
+.ray-num { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; margin-top: 1px; }
+
+/* ── Tips ── */
+.tip-item { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.tip-item:last-child { border-bottom: none; }
+.tip-n { width: 24px; height: 24px; border-radius: 50%; background: var(--text); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.tip-body { font-size: 13px; color: var(--text); line-height: 1.5; }
+.tip-body span { color: var(--text2); }
+
+/* ── Paper 2 ── */
+.p2-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.p2-tab {
+  padding: 5px 14px;
+  font-size: 12px;
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: all .15s;
+  font-weight: 500;
+}
+.p2-tab.active { background: var(--amber-bg); color: var(--amber); border-color: #fcd34d; }
+.marks-badge { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; background: var(--amber-bg); color: var(--amber); margin-left: 6px; }
+.q-block { background: var(--bg); border-left: 3px solid var(--blue); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 14px; font-size: 13px; color: var(--text); line-height: 1.7; margin-bottom: 10px; }
+.ans-step { margin-bottom: 10px; }
+.step-label { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.show-ans-btn {
+  padding: 6px 14px;
+  font-size: 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: all .15s;
+}
+.show-ans-btn:hover { background: var(--bg2); }
+.ans-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  display: none;
+}
+.ans-content.show { display: block; }
+.formula-inline {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  background: var(--bg2);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  margin: 6px 0;
+  line-height: 1.9;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.mark-note { color: var(--green); font-size: 12px; font-weight: 600; margin-top: 4px; }
+
+/* ── Result Screen ── */
+.result-screen { text-align: center; padding: 2rem 1rem; }
+.result-big { font-size: 52px; font-weight: 700; font-family: 'Space Mono', monospace; color: var(--text); }
+.result-pct { font-size: 15px; color: var(--text2); margin: 4px 0 12px; }
+.grade-pill { display: inline-block; padding: 6px 20px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 20px; }
+.grade-A { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.grade-B { background: var(--blue-bg); color: var(--blue-text); border: 1px solid #c7d7f9; }
+.grade-C { background: var(--amber-bg); color: var(--amber); border: 1px solid #fcd34d; }
+.grade-D { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+.review-list { text-align: left; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.review-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.review-item:last-child { border-bottom: none; }
+.ri-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.ri-ok { background: var(--green-bg); color: var(--green); }
+.ri-no { background: var(--red-bg); color: var(--red); }
+.action-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+.act-btn {
+  padding: 8px 18px;
+  font-size: 13px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 500;
+  transition: all .15s;
+}
+.act-btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+.act-btn:hover { background: var(--bg2); }
+.act-btn.primary:hover { opacity: .9; background: var(--blue); }
+
+/* ── Legend ── */
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; margin-bottom: 8px; }
+.legend-item { display: flex; align-items: center; gap: 5px; color: var(--text2); }
+.legend-line { width: 22px; height: 2px; border-radius: 1px; }
+
+@media (max-width: 680px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 16px; }
+  .sim-controls { grid-template-columns: 1fr; }
+  .header { padding: 14px 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Simulasi Kanta — Fizik SPM</div>
+    <div class="header-sub">KSSM Tingkatan 4 • Bab Cahaya</div>
+  </div>
+  <div class="header-badge">Bahasa Melayu</div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Simulasi</div>
+      <div class="nav-item active" onclick="showPage('sim')">
+        <div class="nav-icon">⬭</div> Rajah Sinar
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Latihan SPM</div>
+      <div class="nav-item" onclick="showPage('kuiz')">
+        <div class="nav-icon">✦</div> Kuiz Kertas 1
+      </div>
+      <div class="nav-item" onclick="showPage('p2')">
+        <div class="nav-icon">✎</div> Kertas 2 Berstruktur
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Rujukan</div>
+      <div class="nav-item" onclick="showPage('jadual')">
+        <div class="nav-icon">☰</div> Jadual Sifat Imej
+      </div>
+      <div class="nav-item" onclick="showPage('formula')">
+        <div class="nav-icon">∑</div> Formula &amp; Hukum
+      </div>
+      <div class="nav-item" onclick="showPage('tips')">
+        <div class="nav-icon">★</div> Tips Peperiksaan
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ═══════════ SIMULASI ═══════════ -->
+    <div id="page-sim" class="page active">
+      <div class="page-title">Simulasi Rajah Sinar</div>
+      <div class="page-sub">Pilih jenis kanta, laraskan nilai, dan ikut langkah pembentukan imej.</div>
+
+      <div class="card">
+        <div class="sim-controls">
+          <div>
+            <div class="card-title"><span class="card-dot"></span>Jenis Kanta</div>
+            <div class="lens-toggle">
+              <button class="lens-btn active" id="btn-cembung" onclick="setLens('cembung')">Kanta Cembung</button>
+              <button class="lens-btn" id="btn-cekung" onclick="setLens('cekung')">Kanta Cekung</button>
+            </div>
+          </div>
+          <div>
+            <div class="card-title"><span class="card-dot"></span>Nilai</div>
+            <div class="slider-group" style="margin-bottom:8px">
+              <div class="slider-label">
+                Panjang fokus <em>f</em>
+                <span class="slider-val" id="fval">70 cm</span>
+              </div>
+              <input type="range" min="30" max="120" value="70" step="5" id="fslider" oninput="updateF(this.value)">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label">
+                Jarak objek <em>u</em>
+                <span class="slider-val" id="uval">180 cm</span>
+              </div>
+              <input type="range" min="20" max="280" value="180" step="5" id="uslider" oninput="updateU(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item"><div class="legend-line" style="background:var(--ray1)"></div> Sinar 1 (selari)</div>
+          <div class="legend-item"><div class="legend-line" style="background:var(--ray2)"></div> Sinar 2 (pusat optik)</div>
+          <div class="legend-item"><div class="legend-line" style="background:var(--ray3)"></div> Sinar 3 (titik fokus)</div>
+          <div class="legend-item"><div class="legend-line" style="background:var(--obj)"></div> Objek</div>
+          <div class="legend-item"><div class="legend-line" style="background:var(--img)"></div> Imej</div>
+        </div>
+
+        <div class="diagram-canvas">
+          <svg id="sim-svg" width="100%" viewBox="0 0 660 300" style="display:block"></svg>
+        </div>
+
+        <div class="step-controls">
+          <button class="step-btn" onclick="prevStep()">← Sebelum</button>
+          <button class="step-btn primary" onclick="nextStep()">Seterusnya →</button>
+          <div class="step-dots" id="sdots"></div>
+          <span style="font-size:12px;color:var(--text3)" id="slabel"></span>
+        </div>
+
+        <div class="info-box" id="infobox">Pilih langkah untuk memulakan simulasi.</div>
+
+        <div class="result-grid" id="resgrid">
+          <div class="result-item"><div class="result-label">Jarak imej v</div><div class="result-value" id="rv">—</div></div>
+          <div class="result-item"><div class="result-label">Pembesaran m</div><div class="result-value" id="rm">—</div></div>
+          <div class="result-item"><div class="result-label">Sifat</div><div class="result-value" id="rn" style="font-size:12px;font-family:'Plus Jakarta Sans',sans-serif">—</div></div>
+          <div class="result-item"><div class="result-label">Orientasi</div><div class="result-value" id="ro" style="font-size:12px;font-family:'Plus Jakarta Sans',sans-serif">—</div></div>
+          <div class="result-item"><div class="result-label">Saiz</div><div class="result-value" id="rs" style="font-size:12px;font-family:'Plus Jakarta Sans',sans-serif">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ KUIZ ═══════════ -->
+    <div id="page-kuiz" class="page">
+      <div class="page-title">Kuiz Kertas 1 SPM</div>
+      <div class="page-sub">Soalan aneka pilihan dalam format SPM sebenar. 1 markah setiap soalan.</div>
+      <div class="card" id="kuiz-container"></div>
+    </div>
+
+    <!-- ═══════════ PAPER 2 ═══════════ -->
+    <div id="page-p2" class="page">
+      <div class="page-title">Kertas 2 — Soalan Berstruktur</div>
+      <div class="page-sub">Soalan lengkap dengan skema jawapan teladan dan pengiraan langkah demi langkah.</div>
+      <div class="p2-tabs" id="p2tabs"></div>
+      <div id="p2content"></div>
+    </div>
+
+    <!-- ═══════════ JADUAL ═══════════ -->
+    <div id="page-jadual" class="page">
+      <div class="page-title">Jadual Sifat Imej</div>
+      <div class="page-sub">Rujukan lengkap sifat imej mengikut kedudukan objek.</div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-dot"></span>Kanta Cembung (Menumpu)</div>
+        <table class="prop-table">
+          <thead><tr><th>Kedudukan Objek</th><th>Kedudukan Imej</th><th>Sifat</th><th>Orientasi</th><th>Saiz</th><th>Aplikasi</th></tr></thead>
+          <tbody>
+            <tr><td>u &gt; 2f</td><td>f &lt; v &lt; 2f</td><td><span class="badge badge-nyata">Nyata</span></td><td>Songsang</td><td>Diperkecil</td><td>Kamera, mata</td></tr>
+            <tr><td>u = 2f</td><td>v = 2f</td><td><span class="badge badge-nyata">Nyata</span></td><td>Songsang</td><td>Sama saiz</td><td>Mesin fotostat</td></tr>
+            <tr><td>f &lt; u &lt; 2f</td><td>v &gt; 2f</td><td><span class="badge badge-nyata">Nyata</span></td><td>Songsang</td><td>Diperbesarkan</td><td>Projektor, slaid</td></tr>
+            <tr><td>u = f</td><td>Di infiniti</td><td>—</td><td>—</td><td>Tiada imej</td><td>Lampu suluh</td></tr>
+            <tr><td>u &lt; f</td><td>Sebelah objek</td><td><span class="badge badge-maya">Maya</span></td><td>Tegak</td><td>Diperbesarkan</td><td>Kanta pembesar</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-dot" style="background:var(--teal)"></span>Kanta Cekung (Mencapah)</div>
+        <table class="prop-table">
+          <thead><tr><th>Kedudukan Objek</th><th>Kedudukan Imej</th><th>Sifat</th><th>Orientasi</th><th>Saiz</th><th>Aplikasi</th></tr></thead>
+          <tbody>
+            <tr><td>Mana-mana kedudukan</td><td>Antara F dan O (sebelah objek)</td><td><span class="badge badge-maya">Maya</span></td><td>Tegak</td><td>Diperkecil</td><td>Cermin mata (rabun dekat)</td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:12px;color:var(--text2);margin-top:10px;padding:10px;background:var(--bg);border-radius:var(--radius-sm);line-height:1.6">
+          <strong>Fakta penting:</strong> Kanta cekung TIDAK PERNAH membentuk imej nyata. Imej sentiasa maya, tegak, dan diperkecil — tanpa mengira kedudukan objek.
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ FORMULA ═══════════ -->
+    <div id="page-formula" class="page">
+      <div class="page-title">Formula &amp; Hukum Kanta</div>
+      <div class="page-sub">Formula teras dalam silibus KSSM Tingkatan 4.</div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-dot"></span>Formula Utama</div>
+        <div class="formula-grid">
+          <div class="formula-card">
+            <div class="formula-name">Formula Kanta</div>
+            <div class="formula-eq">1/f = 1/v − 1/u</div>
+            <div class="formula-note">f = panjang fokus, v = jarak imej, u = jarak objek. Semua dalam cm atau m.</div>
+          </div>
+          <div class="formula-card">
+            <div class="formula-name">Pembesaran</div>
+            <div class="formula-eq">m = v / u</div>
+            <div class="formula-note">m &gt; 1 → diperbesarkan. m &lt; 1 → diperkecil. m = 1 → sama saiz.</div>
+          </div>
+          <div class="formula-card">
+            <div class="formula-name">Tinggi Imej</div>
+            <div class="formula-eq">m = hᵢ / hₒ</div>
+            <div class="formula-note">hᵢ = tinggi imej, hₒ = tinggi objek. Gunakan apabila saiz diberikan.</div>
+          </div>
+          <div class="formula-card">
+            <div class="formula-name">Kuasa Kanta</div>
+            <div class="formula-eq">P = 1 / f</div>
+            <div class="formula-note">f dalam meter. Unit: Dioptri (D). Cembung: P &gt; 0. Cekung: P &lt; 0.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-dot"></span>Konvensyen Tanda — Nyata Positif</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px">
+          <div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px">
+            <div style="font-weight:600;margin-bottom:6px">Positif (+)</div>
+            <div style="color:var(--text2);line-height:2">Objek nyata (sentiasa)<br>Panjang fokus kanta cembung<br>Imej nyata (v &gt; 0)<br>Imej songsang</div>
+          </div>
+          <div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px">
+            <div style="font-weight:600;margin-bottom:6px">Negatif (−)</div>
+            <div style="color:var(--text2);line-height:2">Panjang fokus kanta cekung<br>Imej maya (v &lt; 0)<br>Imej tegak<br>Pembesaran (imej nyata)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-dot"></span>Tiga Sinar Pembinaan Standard</div>
+        <div class="ray-list">
+          <div class="ray-item">
+            <div class="ray-num" style="background:var(--ray1)">1</div>
+            <div style="font-size:13px;color:var(--text)"><strong>Sinar selari paksi utama</strong> — Selepas melalui kanta cembung, sinar dibiaskan melalui titik fokus F di sebelah lain. Untuk kanta cekung, sinar mencapah seolah-olah datang dari F.</div>
+          </div>
+          <div class="ray-item">
+            <div class="ray-num" style="background:var(--ray2)">2</div>
+            <div style="font-size:13px;color:var(--text)"><strong>Sinar melalui pusat optik O</strong> — Sinar melalui pusat optik bergerak dalam garis lurus tanpa sebarang pembiasan.</div>
+          </div>
+          <div class="ray-item">
+            <div class="ray-num" style="background:var(--ray3)">3</div>
+            <div style="font-size:13px;color:var(--text)"><strong>Sinar menuju titik fokus F</strong> — Sinar diarahkan ke titik fokus F (sebelah objek). Selepas melalui kanta, sinar keluar selari dengan paksi utama.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ TIPS ═══════════ -->
+    <div id="page-tips" class="page">
+      <div class="page-title">Tips Peperiksaan SPM</div>
+      <div class="page-sub">8 tips bernilai tinggi untuk elak kehilangan markah.</div>
+      <div class="card" id="tips-container"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ════════════ NAVIGATION ════════════ */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const map = {sim:0,kuiz:1,p2:2,jadual:3,formula:4,tips:5};
+  document.querySelectorAll('.nav-item')[map[id]].classList.add('active');
+}
+
+/* ════════════ SIMULATOR ════════════ */
+const STEPS_CEMBUNG = [
+  {label:'Persediaan', info:'<strong>Persediaan:</strong> Kanta diletakkan di tengah. <strong>Paksi utama</strong> ialah garis mendatar. <strong>F</strong> = titik fokus, <strong>2F</strong> = dua kali panjang fokus. Objek (anak panah hijau) diletakkan di sebelah kiri.'},
+  {label:'Sinar 1', info:'<strong>Sinar 1 — Sinar selari:</strong> Sinar bergerak <em>selari</em> dengan paksi utama. Selepas melalui kanta cembung, sinar dibiaskan melalui <strong>titik fokus F</strong> di sebelah lain.'},
+  {label:'Sinar 2', info:'<strong>Sinar 2 — Sinar pusat:</strong> Sinar yang melalui <em>pusat optik</em> kanta bergerak dalam <strong>garis lurus tanpa pembiasan</strong>.'},
+  {label:'Sinar 3', info:'<strong>Sinar 3 — Sinar fokus:</strong> Sinar diarahkan ke <em>titik fokus F</em> di sebelah objek. Selepas pembiasan, sinar keluar <strong>selari dengan paksi utama</strong>.'},
+  {label:'Imej', info:'<strong>Imej terbentuk:</strong> Ketiga-tiga sinar bertemu untuk membentuk imej. Sifat imej bergantung kepada jarak objek. Lihat keputusan di bawah.'},
+];
+const STEPS_CEKUNG = [
+  {label:'Persediaan', info:'<strong>Persediaan:</strong> Kanta cekung (mencapah) diletakkan di tengah. Titik fokus F adalah <em>maya</em> — berada di sebelah yang sama dengan objek.'},
+  {label:'Sinar 1', info:'<strong>Sinar 1 — Sinar selari:</strong> Sinar bergerak selari dengan paksi utama. Selepas melalui kanta cekung, sinar <strong>mencapah seolah-olah datang dari F</strong> di sebelah objek.'},
+  {label:'Sinar 2', info:'<strong>Sinar 2 — Sinar pusat:</strong> Sinar yang melalui <em>pusat optik</em> bergerak dalam <strong>garis lurus tanpa pembiasan</strong>.'},
+  {label:'Sinar 3', info:'<strong>Sinar 3 — Sinar fokus:</strong> Sinar diarahkan ke titik fokus maya F di sebelah yang jauh. Selepas pembiasan, sinar keluar <strong>selari dengan paksi utama</strong>.'},
+  {label:'Imej', info:'<strong>Imej terbentuk:</strong> Sinar-sinar yang mencapah tidak bertemu secara nyata. Memanjangkan sinar ke belakang menghasilkan imej <strong>maya, tegak, dan diperkecil</strong> di sebelah objek.'},
+];
+
+let lensType = 'cembung', f = 70, u = 180, simStep = 0;
+
+function setLens(t) {
+  lensType = t;
+  document.getElementById('btn-cembung').classList.toggle('active', t==='cembung');
+  document.getElementById('btn-cekung').classList.toggle('active', t==='cekung');
+  simStep = 0; drawSim();
+}
+function updateF(v) { f = +v; document.getElementById('fval').textContent = v + ' cm'; drawSim(); }
+function updateU(v) { u = +v; document.getElementById('uval').textContent = v + ' cm'; drawSim(); }
+function nextStep() { const max = getSteps().length - 1; simStep = Math.min(simStep+1, max); drawSim(); }
+function prevStep() { simStep = Math.max(simStep-1, 0); drawSim(); }
+function getSteps() { return lensType==='cembung' ? STEPS_CEMBUNG : STEPS_CEKUNG; }
+
+function lensCalc() {
+  if (lensType==='cembung') {
+    const inv = 1/f - 1/u;
+    if (Math.abs(inv)<1e-9) return {v:Infinity,m:Infinity};
+    const v2 = 1/inv; return {v:v2, m:-v2/u};
+  } else {
+    const fv = -f;
+    const inv = 1/fv + 1/u;
+    const v2 = 1/inv; return {v:v2, m:-v2/u};
+  }
+}
+
+function imageProps(v, m) {
+  if (!isFinite(v)) return {sifat:'Tiada imej',ori:'—',saiz:'—'};
+  const sifat = v>0 ? 'Nyata' : 'Maya';
+  const ori   = m<0 ? 'Songsang' : 'Tegak';
+  const saiz  = Math.abs(m)>1.05 ? 'Diperbesarkan' : Math.abs(m)<0.95 ? 'Diperkecil' : 'Sama saiz';
+  return {sifat, ori, saiz};
+}
+
+function drawSim() {
+  const W=660, H=300, CX=330, CY=150;
+  const SC=1.1;
+  const {v,m} = lensCalc();
+  const props = imageProps(v,m);
+  const steps = getSteps();
+  const s = simStep;
+
+  const fRX=CX+f*SC, fLX=CX-f*SC;
+  const f2RX=CX+2*f*SC, f2LX=CX-2*f*SC;
+  const objX=Math.max(12, CX-u*SC);
+  const OBJ_H=44, imgH=Math.min(Math.abs(m)*OBJ_H, 65);
+  const imgX=isFinite(v)?CX+v*SC:W-8;
+
+  const axC='#b0a898', lC='#1d4ed8';
+  const tC='#5a5646';
+
+  let svg=`<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+
+  for(let x=0;x<W;x+=44) svg+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="${axC}" stroke-width="0.3" opacity="0.4"/>`;
+  for(let y=0;y<H;y+=44) svg+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${axC}" stroke-width="0.3" opacity="0.4"/>`;
+
+  svg+=`<line x1="0" y1="${CY}" x2="${W}" y2="${CY}" stroke="${axC}" stroke-width="1" marker-end="url(#arr)"/>`;
+
+  svg+=`<line x1="${CX}" y1="12" x2="${CX}" y2="${H-12}" stroke="${lC}" stroke-width="2.5"/>`;
+  if(lensType==='cembung'){
+    svg+=`<path d="M${CX-6} 20 L${CX} 12 L${CX+6} 20" fill="none" stroke="${lC}" stroke-width="2"/>`;
+    svg+=`<path d="M${CX-6} ${H-20} L${CX} ${H-12} L${CX+6} ${H-20}" fill="none" stroke="${lC}" stroke-width="2"/>`;
+  } else {
+    svg+=`<path d="M${CX-6} 12 L${CX} 20 L${CX+6} 12" fill="none" stroke="${lC}" stroke-width="2"/>`;
+    svg+=`<path d="M${CX-6} ${H-12} L${CX} ${H-20} L${CX+6} ${H-12}" fill="none" stroke="${lC}" stroke-width="2"/>`;
+  }
+  svg+=`<text x="${CX}" y="8" text-anchor="middle" font-size="11" fill="${lC}" font-family="'Plus Jakarta Sans',sans-serif">${lensType==='cembung'?'Kanta Cembung':'Kanta Cekung'}</text>`;
+
+  function fMark(x, lbl) {
+    if(x<5||x>W-5) return '';
+    return `<line x1="${x}" y1="${CY-7}" x2="${x}" y2="${CY+7}" stroke="${tC}" stroke-width="1.2"/><text x="${x}" y="${CY+19}" text-anchor="middle" font-size="11" fill="${tC}" font-family="'Plus Jakarta Sans',sans-serif">${lbl}</text>`;
+  }
+  svg+=fMark(fRX,'F'); svg+=fMark(fLX,'F');
+  if(lensType==='cembung'){svg+=fMark(f2RX,'2F'); svg+=fMark(f2LX,'2F');}
+
+  const ox=Math.max(10,Math.min(objX,CX-8));
+  svg+=`<line x1="${ox}" y1="${CY}" x2="${ox}" y2="${CY-OBJ_H}" stroke="${'#16a34a'}" stroke-width="2.5" marker-end="url(#arr)"/>`;
+  svg+=`<text x="${ox-6}" y="${CY-OBJ_H-4}" font-size="11" fill="#16a34a" font-family="'Plus Jakarta Sans',sans-serif" text-anchor="end">Objek</text>`;
+
+  const rOY=CY-OBJ_H, rOX=ox;
+
+  if(lensType==='cembung'){
+    if(s>=1){
+      svg+=`<line x1="${rOX}" y1="${rOY}" x2="${CX}" y2="${rOY}" stroke="${'#d97706'}" stroke-width="1.5"/>`;
+      if(isFinite(v)&&v>0){
+        const sl=(CY-rOY)/(fRX-CX);
+        const ex=Math.min(isFinite(imgX)?imgX+20:W, W-5);
+        const ey=rOY+sl*(ex-CX);
+        svg+=`<line x1="${CX}" y1="${rOY}" x2="${ex}" y2="${ey}" stroke="${'#d97706'}" stroke-width="1.5" marker-end="url(#arr)"/>`;
+      } else {
+        svg+=`<line x1="${CX}" y1="${rOY}" x2="${W-5}" y2="${rOY+(CY-rOY)*0.4}" stroke="${'#d97706'}" stroke-width="1.5" marker-end="url(#arr)"/>`;
+      }
+    }
+    if(s>=2){
+      const sl2=(CY-rOY)/(CX-rOX);
+      const ex2=Math.min(isFinite(imgX)?imgX+20:W,W-5);
+      const ey2=CY+sl2*(ex2-CX);
+      svg+=`<line x1="${rOX}" y1="${rOY}" x2="${ex2}" y2="${ey2}" stroke="${'#7c3aed'}" stroke-width="1.5" marker-end="url(#arr)"/>`;
+    }
+    if(s>=3){
+      const dx=fLX-rOX, dy=CY-rOY;
+      const t=(CX-rOX)/dx; const hy=rOY+t*dy;
+      svg+=`<line x1="${rOX}" y1="${rOY}" x2="${CX}" y2="${hy}" stroke="${'#0891b2'}" stroke-width="1.5"/>`;
+      const ex3=Math.min(isFinite(imgX)?imgX+20:W,W-5);
+      svg+=`<line x1="${CX}" y1="${hy}" x2="${ex3}" y2="${hy}" stroke="${'#0891b2'}" stroke-width="1.5" marker-end="url(#arr)"/>`;
+    }
+  } else {
+    if(s>=1){
+      svg+=`<line x1="${rOX}" y1="${rOY}" x2="${CX}" y2="${rOY}" stroke="${'#d97706'}" stroke-width="1.5"/>`;
+      const sl=(rOY-CY)/(CX-fLX);
+      svg+=`<line x1="${CX}" y1="${rOY}" x2="${W-5}" y2="${rOY+sl*(W-5-CX)}" stroke="${'#d97706'}" stroke-width="1.5" marker-end="url(#arr)"/>`;
+      svg+=`<line x1="${CX}" y1="${rOY}" x2="${fLX+10}" y2="${CY+(rOY-CY)*((CX-fLX-10)/(W-5-CX))*0.9}" stroke="${'#d97706'}" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>`;
+    }
+    if(s>=2){
+      const sl2=(CY-rOY)/(CX-rOX);
+      svg+=`<line x1="${rOX}" y1="${rOY}" x2="${W-5}" y2="${CY+sl2*(W-5-CX)}" stroke="${'#7c3aed'}" stroke-width="1.5" marker-end="url(#arr)"/>`;
+    }
+    if(s>=3){
+      const dx=fRX-rOX, dy=CY-rOY;
+      const t=(CX-rOX)/dx; const hy=rOY+t*dy;
+      svg+=`<line x1="${rOX}" y1="${rOY}" x2="${CX}" y2="${hy}" stroke="${'#0891b2'}" stroke-width="1.5"/>`;
+      svg+=`<line x1="${CX}" y1="${hy}" x2="${W-5}" y2="${hy}" stroke="${'#0891b2'}" stroke-width="1.5" marker-end="url(#arr)"/>`;
+    }
+  }
+
+  if(s>=4&&isFinite(v)){
+    const ix=Math.max(5,Math.min(imgX,W-5));
+    if(lensType==='cembung'&&v>0){
+      svg+=`<line x1="${ix}" y1="${CY}" x2="${ix}" y2="${CY+imgH}" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr)"/>`;
+      svg+=`<text x="${ix+6}" y="${CY+imgH/2+4}" font-size="11" fill="#dc2626" font-family="'Plus Jakarta Sans',sans-serif">Imej</text>`;
+      svg+=`<circle cx="${ix}" cy="${CY+imgH}" r="4" fill="#dc2626" opacity=".7"/>`;
+    } else {
+      const iy=CY-Math.min(imgH,OBJ_H*0.75);
+      const vix=Math.max(5,Math.min(imgX,CX-4));
+      svg+=`<line x1="${vix}" y1="${CY}" x2="${vix}" y2="${iy}" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr)"/>`;
+      svg+=`<text x="${vix+6}" y="${(CY+iy)/2+4}" font-size="11" fill="#dc2626" font-family="'Plus Jakarta Sans',sans-serif">Imej (maya)</text>`;
+    }
+  }
+  svg+=`<text x="${CX+4}" y="${CY-5}" font-size="11" fill="${tC}" font-family="'Plus Jakarta Sans',sans-serif">O</text>`;
+
+  document.getElementById('sim-svg').innerHTML=svg;
+
+  const dots=document.getElementById('sdots');
+  dots.innerHTML=steps.map((_,i)=>`<div class="sdot${i===s?' active':''}"></div>`).join('');
+  document.getElementById('slabel').textContent=`Langkah ${s+1}/${steps.length}: ${steps[s].label}`;
+  document.getElementById('infobox').innerHTML=steps[s].info;
+
+  if(s>=4){
+    document.getElementById('rv').textContent=isFinite(v)?v.toFixed(1)+' cm':'∞';
+    document.getElementById('rm').textContent=isFinite(m)?m.toFixed(2):'∞';
+    document.getElementById('rn').textContent=props.sifat;
+    document.getElementById('ro').textContent=props.ori;
+    document.getElementById('rs').textContent=props.saiz;
+  } else {
+    ['rv','rm','rn','ro','rs'].forEach(id=>document.getElementById(id).textContent='—');
+  }
+}
+
+/* ════════════ KUIZ ════════════ */
+const KUIZ = [
+  {topik:'Kanta cembung — sifat imej',
+   q:'Satu objek diletakkan 30 cm dari kanta cembung berpanjang fokus 10 cm. Imej yang terbentuk adalah:',
+   sub:'Petunjuk: Gunakan 1/f = 1/v − 1/u',
+   opts:['Maya, tegak, diperbesarkan','Nyata, songsang, diperkecil','Nyata, songsang, diperbesarkan','Maya, songsang, diperkecil'],
+   ans:1,
+   exp:'u=30 cm > 2f=20 cm, maka imej adalah nyata, songsang, dan diperkecil. v = 1/(1/10−1/30) = 15 cm. Pembesaran m = 15/30 = 0.5 (diperkecil).'},
+  {topik:'Kanta cekung — sentiasa maya',
+   q:'Satu objek diletakkan di hadapan kanta cekung. Pernyataan manakah yang SENTIASA benar tentang imej yang terbentuk, tanpa mengira jarak objek?',
+   sub:'',
+   opts:['Imej sentiasa nyata dan songsang','Imej sentiasa maya, tegak, dan diperkecil','Imej sentiasa nyata dan diperbesarkan','Kedudukan imej bergantung kepada sama ada u > f atau u < f'],
+   ans:1,
+   exp:'Kanta cekung (mencapah) sentiasa menghasilkan imej maya, tegak, dan diperkecil di sebelah yang sama dengan objek. Ini adalah fakta penting SPM — kanta cekung tidak boleh membentuk imej nyata.'},
+  {topik:'Pengiraan formula kanta',
+   q:'Kanta cembung mempunyai panjang fokus 20 cm. Satu objek diletakkan 60 cm dari kanta. Hitung jarak imej, v.',
+   sub:'Gunakan: 1/f = 1/v − 1/u',
+   opts:['v = 20 cm','v = 30 cm','v = 40 cm','v = 60 cm'],
+   ans:1,
+   exp:'1/v = 1/f − 1/u = 1/20 − 1/60 = 3/60 − 1/60 = 2/60. Maka v = 30 cm. Nilai positif mengesahkan imej nyata di sebelah yang bertentangan dengan kanta.'},
+  {topik:'Kanta pembesar (u < f)',
+   q:'Seorang pelajar menggunakan kanta cembung sebagai kanta pembesar. Objek diletakkan di antara titik fokus F dan kanta. Apakah jenis imej yang terbentuk?',
+   sub:'',
+   opts:['Nyata, songsang, di infiniti','Nyata, songsang, diperbesarkan melebihi 2F','Maya, tegak, diperbesarkan di sebelah yang sama dengan objek','Maya, songsang, diperkecil'],
+   ans:2,
+   exp:'Apabila u < f, sinar yang terbiaskan mencapah selepas melalui kanta. Mata menelusuri sinar-sinar ini ke belakang dan melihat imej maya, tegak, dan diperbesarkan di sebelah yang sama dengan objek. Inilah prinsip kanta pembesar.'},
+  {topik:'Sinar melalui pusat optik',
+   q:'Manakah antara berikut yang menerangkan dengan betul apa yang berlaku kepada sinar cahaya yang melalui pusat optik kanta?',
+   sub:'',
+   opts:['Ia terbiaskan dan melalui titik fokus','Ia bergerak dalam garis lurus tanpa pembiasan','Ia dipantulkan kembali pada laluan yang sama','Ia membengkok selari dengan paksi utama'],
+   ans:1,
+   exp:'Sinar yang melalui pusat optik (O) mana-mana kanta — cembung atau cekung — melaluinya tanpa sebarang penyimpangan. Ia bergerak dalam garis lurus. Ini adalah salah satu daripada tiga sinar pembinaan standard dalam rajah sinar.'},
+  {topik:'Pengiraan pembesaran',
+   q:'Kanta cembung membentuk imej nyata 45 cm dari kanta. Jarak objek ialah 15 cm. Berapakah pembesaran linear?',
+   sub:'Pembesaran m = v / u',
+   opts:['m = 0.33 (diperkecil)','m = 1 (sama saiz)','m = 2','m = 3 (diperbesarkan)'],
+   ans:3,
+   exp:'m = v/u = 45/15 = 3. Imej adalah 3 kali saiz objek dan songsang (imej nyata dari kanta cembung). Dalam SPM, pembesaran > 1 bermaksud diperbesarkan, < 1 bermaksud diperkecil.'},
+  {topik:'Aplikasi — rabun dekat',
+   q:'Seseorang yang rabun dekat (miopia) tidak dapat melihat objek jauh dengan jelas. Jenis kanta manakah yang digunakan untuk membetulkan kecacatan ini, dan mengapa?',
+   sub:'',
+   opts:['Kanta cembung — untuk menumpu cahaya dan menggerakkan imej ke retina','Kanta cekung — untuk mencapah cahaya supaya imej jatuh di retina dan bukan di hadapannya','Kanta cembung — untuk membesarkan imej supaya kelihatan lebih besar','Kanta cekung — untuk menyerap cahaya berlebihan yang memasuki mata'],
+   ans:1,
+   exp:'Dalam miopia, bebola mata terlalu panjang dan imej fokus di hadapan retina. Kanta cekung (mencapah) menyebarkan sinar cahaya sebelum memasuki mata, menggerakkan titik fokus ke belakang ke retina. Ini adalah soalan aplikasi SPM standard.'},
+  {topik:'Objek pada 2F',
+   q:'Satu objek diletakkan tepat pada 2F dari kanta cembung (f = 15 cm, maka u = 30 cm). Berapakah jarak imej v, dan berapakah pembesaran?',
+   sub:'1/f = 1/v − 1/u',
+   opts:['v = 15 cm, m = 0.5','v = 20 cm, m = 0.67','v = 30 cm, m = 1 (sama saiz)','v = 60 cm, m = 2'],
+   ans:2,
+   exp:'1/v = 1/15 − 1/30 = 2/30 − 1/30 = 1/30, maka v = 30 cm. m = v/u = 30/30 = 1. Imej sama saiz dengan objek, nyata, dan songsang. Kes istimewa penting untuk SPM.'},
+];
+
+let kuizState = KUIZ.map(()=>({ans:null}));
+let kuizScore = 0, kuizCurrent = 0;
+
+function renderKuiz() {
+  if(kuizCurrent>=KUIZ.length){renderKuizResult();return;}
+  const q=KUIZ[kuizCurrent];
+  const st=kuizState[kuizCurrent];
+  const isAns=st.ans!==null;
+  const pct=(kuizCurrent/KUIZ.length*100).toFixed(0);
+
+  let h=`<div class="quiz-progress"><div class="quiz-fill" style="width:${pct}%"></div></div>
+  <div class="q-header">
+    <span class="q-meta">S${kuizCurrent+1}/${KUIZ.length} — ${q.topik}</span>
+    <span class="q-score">${kuizScore}/${kuizCurrent} markah</span>
+  </div>
+  <div class="q-text">${q.q}</div>`;
+  if(q.sub) h+=`<div class="q-sub">${q.sub}</div>`;
+  h+=`<div class="q-opts">`;
+  q.opts.forEach((o,i)=>{
+    let cls='opt';let dis='';
+    if(isAns){
+      dis='disabled';
+      if(i===q.ans) cls+=st.ans===i?' correct':' reveal';
+      else if(i===st.ans&&st.ans!==q.ans) cls+=' wrong';
+    }
+    h+=`<button class="${cls}" ${dis} onclick="ansKuiz(${i})">${String.fromCharCode(65+i)}. ${o}</button>`;
+  });
+  h+=`</div>`;
+  if(isAns){
+    const ok=st.ans===q.ans;
+    h+=`<div class="feedback ${ok?'ok':'no'}"><strong>${ok?'Betul!':'Salah.'}</strong> ${q.exp}</div>`;
+    h+=`<button class="step-btn primary" onclick="nextKuiz()">${kuizCurrent<KUIZ.length-1?'Soalan seterusnya →':'Lihat keputusan →'}</button>`;
+  }
+  document.getElementById('kuiz-container').innerHTML=h;
+}
+
+function ansKuiz(i){
+  if(kuizState[kuizCurrent].ans!==null)return;
+  kuizState[kuizCurrent].ans=i;
+  if(i===KUIZ[kuizCurrent].ans) kuizScore++;
+  renderKuiz();
+}
+function nextKuiz(){kuizCurrent++;renderKuiz();}
+
+function renderKuizResult(){
+  const pct=Math.round(kuizScore/KUIZ.length*100);
+  let grd,gcls;
+  if(pct>=80){grd='A — Cemerlang';gcls='grade-A';}
+  else if(pct>=65){grd='B — Baik';gcls='grade-B';}
+  else if(pct>=50){grd='C — Sederhana';gcls='grade-C';}
+  else{grd='D — Perlu ulang kaji';gcls='grade-D';}
+
+  let h=`<div class="result-screen">
+    <div class="result-big">${kuizScore}/${KUIZ.length}</div>
+    <div class="result-pct">Markah: ${pct}%</div>
+    <div class="grade-pill ${gcls}">${grd}</div>
+    <div class="action-row">
+      <button class="act-btn primary" onclick="resetKuiz()">Cuba semula</button>
+    </div>
+    <div class="review-list">`;
+  KUIZ.forEach((q,i)=>{
+    const ok=kuizState[i].ans===q.ans;
+    h+=`<div class="review-item"><div class="ri-icon ${ok?'ri-ok':'ri-no'}">${ok?'✓':'✗'}</div><div><strong>S${i+1}</strong> — ${q.topik}</div></div>`;
+  });
+  h+=`</div></div>`;
+  document.getElementById('kuiz-container').innerHTML=h;
+}
+function resetKuiz(){kuizState=KUIZ.map(()=>({ans:null}));kuizScore=0;kuizCurrent=0;renderKuiz();}
+
+/* ════════════ PAPER 2 ════════════ */
+const P2 = [
+  {tajuk:'Formula kanta', markah:6,
+   q:'Kanta cembung mempunyai panjang fokus 15 cm. Objek setinggi 2 cm diletakkan 45 cm dari kanta.<br><br>(a) Hitung jarak imej, v. [2 markah]<br>(b) Hitung pembesaran, m. [1 markah]<br>(c) Hitung tinggi imej. [1 markah]<br>(d) Nyatakan DUA ciri imej. [2 markah]',
+   langkah:[
+     {lbl:'(a) Jarak imej v', mkh:'[2 markah]', isi:`<div class="formula-inline">Diberi: f = 15 cm, u = 45 cm\n\n1/v = 1/f − 1/u\n    = 1/15 − 1/45\n    = 3/45 − 1/45 = 2/45\n\nv = 45/2 = 22.5 cm</div><div class="mark-note">Markah 1: Penggantian betul. Markah 2: v = 22.5 cm dengan unit.</div>`},
+     {lbl:'(b) Pembesaran', mkh:'[1 markah]', isi:`<div class="formula-inline">m = v / u = 22.5 / 45 = 0.5</div><div class="mark-note">Markah: m = 0.5. Terima 0.50.</div>`},
+     {lbl:'(c) Tinggi imej', mkh:'[1 markah]', isi:`<div class="formula-inline">m = hᵢ / hₒ\nhᵢ = m × hₒ = 0.5 × 2 = 1.0 cm</div><div class="mark-note">Markah: hᵢ = 1.0 cm dengan unit.</div>`},
+     {lbl:'(d) Ciri imej', mkh:'[2 markah]', isi:`<div style="font-size:13px;line-height:1.8;color:var(--text)">Mana-mana DUA daripada:<br>1. Imej nyata<br>2. Imej songsang<br>3. Diperkecil (lebih kecil daripada objek)<br>4. Terbentuk di sebelah yang bertentangan dari kanta<br><br><span class="mark-note">1 markah setiap satu. Mesti gunakan istilah fizik yang tepat.</span></div>`},
+   ]},
+  {tajuk:'Pembinaan rajah sinar', markah:4,
+   q:'Satu objek diletakkan 30 cm dari kanta cembung berpanjang fokus 20 cm.<br><br>(a) Bina rajah sinar untuk menunjukkan pembentukan imej. [3 markah]<br>(b) Huraikan imej yang terbentuk. [1 markah]',
+   langkah:[
+     {lbl:'(a) Skema pemarkahan rajah sinar', mkh:'[3 markah]', isi:`<div style="font-size:13px;line-height:1.8;color:var(--text)"><strong>Markah 1</strong> — Sinar 1: Selari dengan paksi → dibiaskan melalui F di sebelah yang jauh.<br><strong>Markah 2</strong> — Sinar 2: Melalui pusat optik O, garis lurus, tiada pembiasan.<br><strong>Markah 3</strong> — Imej ditempatkan dengan betul di mana sinar-sinar bertemu (v = 60 cm, melebihi 2F).<br><br><span style="color:var(--text2)">Nota: Kedua-dua sinar mesti mempunyai kepala anak panah. Anak panah objek dan imej mesti dilukis. Garisan putus-putus untuk pembinaan sahaja.</span></div>`},
+     {lbl:'(b) Penerangan imej', mkh:'[1 markah]', isi:`<div style="font-size:13px;color:var(--text);line-height:1.8">Jawapan teladan: <em>"Imej adalah nyata, songsang, dan diperbesarkan."</em><br><br><span class="mark-note">Markah penuh: Ketiga-tiga ciri betul dalam satu pernyataan.</span></div>`},
+   ]},
+  {tajuk:'Aplikasi — projektor', markah:5,
+   q:'Projektor slaid menggunakan kanta cembung berpanjang fokus 10 cm untuk memproyekkan imej ke skrin 200 cm jauhnya.<br><br>(a) Hitung jarak objek u (kedudukan slaid). [2 markah]<br>(b) Hitung pembesaran imej. [1 markah]<br>(c) Jelaskan mengapa kanta cembung digunakan dan bukan kanta cekung. [2 markah]',
+   langkah:[
+     {lbl:'(a) Jarak objek u', mkh:'[2 markah]', isi:`<div class="formula-inline">Diberi: f = 10 cm, v = 200 cm\n\n1/u = 1/f − 1/v\n    = 1/10 − 1/200\n    = 20/200 − 1/200 = 19/200\n\nu = 200/19 ≈ 10.5 cm</div><div class="mark-note">Markah 1: Penyusunan semula yang betul. Markah 2: u ≈ 10.5 cm dengan unit.</div>`},
+     {lbl:'(b) Pembesaran', mkh:'[1 markah]', isi:`<div class="formula-inline">m = v / u = 200 / 10.5 ≈ 19.0</div><div class="mark-note">Terima mana-mana nilai dari u yang betul. Mesti tunjukkan pengiraan.</div>`},
+     {lbl:'(c) Mengapa kanta cembung?', mkh:'[2 markah]', isi:`<div style="font-size:13px;color:var(--text);line-height:1.8">Jawapan teladan:<br><br>"Kanta cembung (menumpu) digunakan kerana ia boleh membentuk <strong>imej nyata yang diperbesarkan</strong> di skrin apabila objek diletakkan antara f dan 2f. [1 markah]<br><br>Kanta cekung hanya membentuk imej maya yang tidak dapat diproyekkan ke skrin. [1 markah]"</div>`},
+   ]},
+  {tajuk:'Perbandingan kanta', markah:4,
+   q:'Bandingkan imej yang terbentuk oleh kanta cembung dan kanta cekung apabila objek diletakkan 30 cm dari setiap kanta berpanjang fokus 15 cm. Nyatakan EMPAT perbezaan. [4 markah]',
+   langkah:[
+     {lbl:'Jawapan teladan — 4 perbezaan', mkh:'[4 markah]', isi:`<div style="font-size:13px;color:var(--text);line-height:1.8">
+<strong>Kanta cembung (f = +15, u = 30 = 2f):</strong> v = 30 cm, m = 1<br>
+<strong>Kanta cekung (f = −15, u = 30):</strong> 1/v = 1/(−15) − 1/30 = −3/30, v = −10 cm<br><br>
+<table style="width:100%;font-size:12px;border-collapse:collapse">
+<tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:5px 8px;color:var(--text3);font-size:10px;text-transform:uppercase">Aspek</th><th style="padding:5px 8px;color:var(--text3);font-size:10px;text-transform:uppercase">Kanta Cembung</th><th style="padding:5px 8px;color:var(--text3);font-size:10px;text-transform:uppercase">Kanta Cekung</th></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px">Sifat</td><td style="padding:6px 8px">Nyata</td><td style="padding:6px 8px">Maya</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px">Orientasi</td><td style="padding:6px 8px">Songsang</td><td style="padding:6px 8px">Tegak</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px">Saiz</td><td style="padding:6px 8px">Sama saiz (m=1)</td><td style="padding:6px 8px">Diperkecil</td></tr>
+<tr><td style="padding:6px 8px">Kedudukan imej</td><td style="padding:6px 8px">Sebelah bertentangan</td><td style="padding:6px 8px">Sebelah objek</td></tr>
+</table><br>
+<span class="mark-note">1 markah setiap perbezaan yang betul. Mesti bandingkan kedua-dua kanta bagi setiap poin.</span></div>`},
+   ]},
+];
+
+let p2Current=0;
+let p2Shown=P2.map(q=>q.langkah.map(()=>false));
+
+function renderP2Tabs(){
+  document.getElementById('p2tabs').innerHTML=P2.map((q,i)=>`<button class="p2-tab${i===p2Current?' active':''}" onclick="showP2(${i})">S${i+1} — ${q.tajuk}</button>`).join('');
+}
+function showP2(i){p2Current=i;renderP2Tabs();renderP2Content();}
+function renderP2Content(){
+  const q=P2[p2Current];
+  let h=`<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span style="font-size:15px;font-weight:600">${q.tajuk}</span><span class="marks-badge">${q.markah} markah</span></div>
+  <div class="q-block">${q.q}</div>`;
+  q.langkah.forEach((l,li)=>{
+    const shown=p2Shown[p2Current][li];
+    h+=`<div class="ans-step"><div class="step-label"><span>${l.lbl}</span><span class="marks-badge">${l.mkh}</span></div>`;
+    if(!shown){
+      h+=`<button class="show-ans-btn" onclick="showP2Step(${li})">Tunjukkan jawapan teladan</button>`;
+    } else {
+      h+=`<div class="ans-content show">${l.isi}</div>`;
+    }
+    h+=`</div>`;
+  });
+  h+=`</div>`;
+  document.getElementById('p2content').innerHTML=h;
+}
+function showP2Step(li){p2Shown[p2Current][li]=true;renderP2Content();}
+
+/* ════════════ TIPS ════════════ */
+const TIPS=[
+  {t:'Nyatakan sifat imej mengikut urutan', h:'Sentiasa tulis: sifat → orientasi → saiz. Contoh: "Nyata, songsang, diperkecil." Tertinggal satu akan kehilangan markah.'},
+  {t:'Tunjukkan SEMUA pengiraan', h:'Tulis 1/f = 1/v − 1/u, gantikan nilai, susun semula. Walaupun jawapan akhir salah, langkah-langkah mendapat markah separa.'},
+  {t:'Sertakan unit sepanjang masa', h:'Tulis "cm" atau "m" selepas setiap nilai termasuk f, u, v. Jawapan tanpa unit kehilangan markah dalam Kertas 2.'},
+  {t:'Lukis kepala anak panah pada rajah sinar', h:'Setiap sinar mesti mempunyai kepala anak panah menunjukkan arah. Anak panah objek mestilah menghala ke atas. Anak panah imej menghala ke bawah untuk imej nyata.'},
+  {t:'Gunakan garisan putus-putus untuk sinar maya', h:'Sambungan di belakang kanta (sinar/imej maya) mesti dilukis sebagai garisan putus-putus, bukan garisan pepejal. Pepejal = nyata, putus-putus = maya.'},
+  {t:'Hafal kes-kes istimewa', h:'u=2f → m=1, u=f → imej di infiniti, u<f → imej maya. Ini muncul setiap tahun dalam Kertas 1.'},
+  {t:'Semak tanda v untuk tentukan sifat imej', h:'v positif = imej nyata (kanta cembung). v negatif = imej maya. Sentiasa sahkan tanda sebelum menyatakan sifat imej.'},
+  {t:'Pelajari aplikasi bagi setiap kes', h:'SPM Kertas 1 sering bertanya: "Instrumen manakah menggunakan f < u < 2f?" → Projektor. "Yang mana menggunakan u < f?" → Kanta pembesar.'},
+];
+
+function renderTips(){
+  document.getElementById('tips-container').innerHTML=TIPS.map((t,i)=>`<div class="tip-item"><div class="tip-n">${i+1}</div><div class="tip-body"><strong>${t.t}.</strong> <span>${t.h}</span></div></div>`).join('');
+}
+
+/* ════════════ INIT ════════════ */
+drawSim();
+renderKuiz();
+renderP2Tabs();
+renderP2Content();
+renderTips();
+</script>
+</body>
+</html>
